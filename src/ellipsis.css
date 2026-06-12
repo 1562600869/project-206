@@ -1,0 +1,25 @@
+/* ===========================================
+ * .ellipsis 多行文本溢出省略组件
+ *
+ * 基于 -webkit-line-clamp 实现，适用于 WebKit/Blink 内核浏览器。
+ * Firefox 需额外声明 overflow:hidden 以正确裁剪溢出文本。
+ * =========================================== */
+
+/* --- 基础样式（所有变体共享） --- */
+.ellipsis {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;          /* 核心：隐藏溢出内容，Firefox 兼容必需 */
+  text-overflow: ellipsis;
+  word-break: break-all;     /* 长单词/连续英文强制换行，防止撑破容器 */
+}
+
+/* --- 2 行省略 --- */
+.ellipsis-2 {
+  -webkit-line-clamp: 2;
+}
+
+/* --- 3 行省略（默认） --- */
+.ellipsis-3 {
+  -webkit-line-clamp: 3;
+}

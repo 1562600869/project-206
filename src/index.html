@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>.ellipsis 多行文本溢出省略 — 使用文档</title>
+  <link rel="stylesheet" href="ellipsis.css">
+  <style>
+    /* 页面文档样式，与组件无关 */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #333; background: #f5f7fa; line-height: 1.7; }
+    .doc-container { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; }
+    h1 { font-size: 28px; margin-bottom: 8px; color: #1a1a2e; }
+    .subtitle { color: #888; font-size: 14px; margin-bottom: 36px; }
+    h2 { font-size: 20px; color: #1a1a2e; margin: 48px 0 16px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0; }
+    h3 { font-size: 16px; color: #444; margin: 24px 0 10px; }
+    p, li { font-size: 15px; margin-bottom: 10px; }
+    ul, ol { padding-left: 22px; }
+    code { background: #e8edf3; padding: 2px 6px; border-radius: 3px; font-size: 13px; font-family: "Fira Code", Consolas, monospace; }
+    pre { background: #1e293b; color: #e2e8f0; padding: 20px; border-radius: 8px; overflow-x: auto; margin: 14px 0 20px; font-size: 13px; line-height: 1.65; }
+    pre code { background: none; padding: 0; color: inherit; }
+    .demo-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin: 16px 0 24px; }
+    .demo-box p { margin-bottom: 6px; }
+    .label { display: inline-block; background: #3b82f6; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-bottom: 10px; font-weight: 600; letter-spacing: .5px; }
+    .warn { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 14px 18px; border-radius: 4px; margin: 16px 0; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+    th, td { border: 1px solid #e2e8f0; padding: 10px 14px; text-align: left; }
+    th { background: #f1f5f9; font-weight: 600; }
+    .width-constraint { max-width: 400px; }
+  </style>
+</head>
+<body>
+<div class="doc-container">
+
+  <!-- 标题 -->
+  <h1><code>.ellipsis</code> 多行文本溢出省略组件</h1>
+  <p class="subtitle">基于 CSS <code>-webkit-line-clamp</code> 实现 · 支持 2 行 / 3 行省略</p>
+
+  <!-- 原理说明 -->
+  <h2>一、实现原理</h2>
+  <p><code>-webkit-line-clamp</code> 是 WebKit 私有属性，用于限制块级元素显示的<strong>最大行数</strong>。它必须配合以下三个属性才能生效：</p>
+  <pre><code>.ellipsis {
+  display: -webkit-box;          /* 1. 将元素转为弹性盒模型（旧版语法） */
+  -webkit-box-orient: vertical;  /* 2. 子元素纵向排列 */
+  overflow: hidden;              /* 3. 隐藏溢出内容（Firefox 兼容关键） */
+  -webkit-line-clamp: N;         /* 4. 限制显示行数，N 为具体数字 */
+}</code></pre>
+  <ul>
+    <li><code>display: -webkit-box</code> — 启用旧版 Flexbox 语法，是 <code>-webkit-line-clamp</code> 的工作前提。</li>
+    <li><code>-webkit-box-orient: vertical</code> — 声明子元素沿垂直方向排列，这样 clamp 才能在垂直方向截断。</li>
+    <li><code>overflow: hidden</code> — 隐藏被截断的溢出文本，同时在 Firefox 中保证裁剪生效。</li>
+    <li><code>-webkit-line-clamp: N</code> — 核心属性，指定最多显示几行，超出部分以省略号（…）结尾。</li>
+  </ul>
+
+  <!-- 快速使用 -->
+  <h2>二、快速使用</h2>
+  <h3>1. 引入 CSS</h3>
+  <pre><code>&lt;link rel="stylesheet" href="ellipsis.css"&gt;</code></pre>
+
+  <h3>2. HTML 结构</h3>
+  <pre><code>&lt;!-- 3 行省略（默认） --&gt;
+&lt;p class="ellipsis ellipsis-3"&gt;这是一段很长的文本内容……&lt;/p&gt;
+
+&lt;!-- 2 行省略 --&gt;
+&lt;p class="ellipsis ellipsis-2"&gt;这是一段很长的文本内容……&lt;/p&gt;</code></pre>
+
+  <!-- 演示：2行省略 -->
+  <h2>三、效果演示</h2>
+  <h3>3.1 — 2 行省略 <code>.ellipsis-2</code></h3>
+  <div class="demo-box width-constraint">
+    <span class="label">DEMO</span>
+    <p class="ellipsis ellipsis-2">
+      人工智能（Artificial Intelligence，简称 AI）是计算机科学的一个分支，致力于开发能够模拟人类智能行为的系统。
+      近年来，随着深度学习、大规模预训练模型和强化学习等技术的飞速发展，AI 在自然语言处理、计算机视觉、
+      自动驾驶、医疗诊断等领域取得了令人瞩目的突破，正在深刻改变我们的生活和工作方式。
+    </p>
+  </div>
+
+  <!-- 演示：3行省略 -->
+  <h3>3.2 — 3 行省略 <code>.ellipsis-3</code></h3>
+  <div class="demo-box width-constraint">
+    <span class="label">DEMO</span>
+    <p class="ellipsis ellipsis-3">
+      前端开发是指使用 HTML、CSS 和 JavaScript 等 Web 技术来构建用户界面的过程。现代前端开发已经发展成为一个
+      高度工程化的领域，涵盖了组件化架构设计、状态管理、性能优化、无障碍访问（a11y）、响应式布局等多个方面。
+      React、Vue 和 Angular 是目前最流行的三大前端框架，它们各有特点，适用于不同规模和复杂度的项目。
+      选择合适的前端技术栈需要综合考虑团队经验、项目需求和长期维护成本。
+    </p>
+  </div>
+
+  <!-- 类名参考 -->
+  <h2>四、类名参考</h2>
+  <table>
+    <thead>
+      <tr><th>类名</th><th>最大行数</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>.ellipsis</code></td><td>—</td><td>基础类，提供溢出省略所需的公共样式</td></tr>
+      <tr><td><code>.ellipsis-2</code></td><td>2 行</td><td>限制文本最多显示 2 行，超出省略</td></tr>
+      <tr><td><code>.ellipsis-3</code></td><td>3 行</td><td>限制文本最多显示 3 行，超出省略（默认）</td></tr>
+    </tbody>
+  </table>
+
+  <!-- Firefox 兼容 -->
+  <h2>五、Firefox 兼容性说明</h2>
+  <div class="warn">
+    <strong>Firefox 注意：</strong><br>
+    Firefox 从 <strong>68 版本</strong>（2019年7月）起已支持 <code>-webkit-line-clamp</code>，但需要确保元素上<strong>同时声明了 <code>overflow: hidden</code></strong>，否则省略号可能不会正确显示，溢出文本也不会被裁剪。
+  </div>
+
+  <h3>为什么 Firefox 需要 <code>overflow: hidden</code>？</h3>
+  <ul>
+    <li>在 Chrome/Safari（Blink/WebKit 内核）中，<code>-webkit-line-clamp</code> 会<strong>自动</strong>将溢出内容裁剪并添加省略号。</li>
+    <li>Firefox 使用 Gecko 引擎，对该属性的实现依赖标准 <code>overflow</code> 属性来完成裁剪。如果省略 <code>overflow: hidden</code>，文本虽然被限制高度，但溢出部分<strong>仍然可见</strong>，且没有省略号。</li>
+  </ul>
+
+  <h3>正确写法（已在组件中包含）</h3>
+  <pre><code>.ellipsis {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;          /* ← Firefox 必需，Chrome 也建议显式声明 */
+  -webkit-line-clamp: 3;
+}</code></pre>
+
+  <h3>浏览器支持情况</h3>
+  <table>
+    <thead>
+      <tr><th>浏览器</th><th>最低版本</th><th>备注</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Chrome</td><td>6+</td><td>完整支持，省略号自动生效</td></tr>
+      <tr><td>Safari</td><td>5+</td><td>完整支持</td></tr>
+      <tr><td>Firefox</td><td>68+</td><td>需搭配 <code>overflow: hidden</code></td></tr>
+      <tr><td>Edge (Chromium)</td><td>79+</td><td>与 Chrome 行为一致</td></tr>
+      <tr><td>IE</td><td>不支持</td><td>需要使用 JS 方案或 <code>text-overflow: ellipsis</code> 单行方案</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 常见问题 -->
+  <h2>六、常见问题</h2>
+
+  <h3>Q1：为什么省略号没有出现？</h3>
+  <p>请逐一检查：</p>
+  <ol>
+    <li>是否同时使用了 <code>.ellipsis</code> 基础类和 <code>.ellipsis-2</code> / <code>.ellipsis-3</code> 行数类？</li>
+    <li>容器是否有明确的宽度限制？（弹性布局下子元素可能被拉伸）</li>
+    <li>是否遗漏了 <code>overflow: hidden</code>？（Firefox 下必现）</li>
+  </ol>
+
+  <h3>Q2：英文长单词没有被截断？</h3>
+  <p>组件默认包含 <code>word-break: break-all</code>，可强制在任意字符间断行。如需保留单词完整性，可将其替换为 <code>word-wrap: break-word</code>（即 <code>overflow-wrap: break-word</code>）。</p>
+
+  <h3>Q3：能否自定义省略号样式？</h3>
+  <p><code>-webkit-line-clamp</code> 使用的是浏览器原生省略号（…），无法直接替换。如需自定义省略样式（如「…阅读全文」），需使用 JavaScript 方案或 CSS <code>::after</code> 伪元素遮盖方案。</p>
+
+  <h3>Q4：在 Flex 布局中省略号失效怎么办？</h3>
+  <p>当 <code>.ellipsis</code> 元素作为 Flex 子项时，需在父容器上设置 <code>min-width: 0</code> 或给该元素设置 <code>min-width: 0</code>，否则 Flex 子项默认 <code>min-width: auto</code> 会撑开容器导致省略失效：</p>
+  <pre><code>.flex-parent {
+  display: flex;
+}
+.flex-parent .ellipsis {
+  min-width: 0;   /* 防止 flex 子项撑开 */
+  flex: 1;
+}</code></pre>
+
+  <!-- 完整源码 -->
+  <h2>七、组件完整源码</h2>
+  <pre><code>/* ellipsis.css */
+
+.ellipsis {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-all;
+}
+
+.ellipsis-2 {
+  -webkit-line-clamp: 2;
+}
+
+.ellipsis-3 {
+  -webkit-line-clamp: 3;
+}</code></pre>
+
+</div>
+</body>
+</html>
