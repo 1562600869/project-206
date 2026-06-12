@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>.ellipsis 多行文本溢出省略组件 · 使用文档</title>
+
+  <!-- 引入真实的组件样式，下方所有 Demo 均使用它，证明组件可运行 -->
+  <link rel="stylesheet" href="./ellipsis.css" />
+
+  <style>
+    /* ---------- 仅用于本文档页面的排版样式（与组件无关） ---------- */
+    :root {
+      --c-bg: #f7f8fa;
+      --c-card: #ffffff;
+      --c-border: #e5e7eb;
+      --c-text: #1f2329;
+      --c-muted: #6b7280;
+      --c-accent: #2563eb;
+      --c-code-bg: #1e293b;
+      --c-code-text: #e2e8f0;
+      --c-warn-bg: #fff7ed;
+      --c-warn-border: #fdba74;
+      --c-ok-bg: #ecfdf5;
+      --c-ok-border: #6ee7b7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0 16px 80px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.7;
+      color: var(--c-text);
+      background: var(--c-bg);
+    }
+
+    .wrap { max-width: 880px; margin: 0 auto; }
+
+    header {
+      padding: 48px 0 24px;
+      border-bottom: 1px solid var(--c-border);
+      margin-bottom: 32px;
+    }
+    header h1 { margin: 0 0 8px; font-size: 30px; }
+    header p { margin: 0; color: var(--c-muted); font-size: 16px; }
+
+    h2 {
+      font-size: 22px;
+      margin: 48px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--c-accent);
+      display: inline-block;
+    }
+    h3 { font-size: 17px; margin: 28px 0 10px; }
+
+    p { margin: 12px 0; }
+
+    code.inline {
+      background: #eef2ff;
+      color: #4338ca;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.9em;
+    }
+
+    pre {
+      background: var(--c-code-bg);
+      color: var(--c-code-text);
+      padding: 18px 20px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+    pre .cmt { color: #94a3b8; }
+    pre .prop { color: #7dd3fc; }
+    pre .val { color: #fdba74; }
+
+    .card {
+      background: var(--c-card);
+      border: 1px solid var(--c-border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin: 16px 0;
+    }
+
+    .demo-box {
+      width: 260px;
+      max-width: 100%;
+      padding: 14px 16px;
+      border: 1px dashed var(--c-accent);
+      border-radius: 8px;
+      background: #fbfdff;
+      color: #334155;
+    }
+    .demo-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: flex-start;
+    }
+    .demo-label {
+      font-size: 13px;
+      color: var(--c-muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    /* 反面示例：故意缺少 overflow:hidden（仅本页面用，用于对比） */
+    .bad-clamp {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      /* 注意：此处「故意」没有 overflow: hidden */
+    }
+
+    .note {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-size: 14.5px;
+    }
+    .note.warn { background: var(--c-warn-bg); border: 1px solid var(--c-warn-border); }
+    .note.ok   { background: var(--c-ok-bg);   border: 1px solid var(--c-ok-border); }
+    .note strong { display: inline-block; margin-right: 4px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 14px;
+      background: var(--c-card);
+    }
+    th, td {
+      border: 1px solid var(--c-border);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    th { background: #f1f5f9; }
+    td.yes { color: #16a34a; font-weight: 600; }
+    td.no  { color: #dc2626; font-weight: 600; }
+
+    ul.tips { padding-left: 22px; }
+    ul.tips li { margin: 8px 0; }
+
+    footer {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--c-border);
+      color: var(--c-muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <header>
+    <h1><code class="inline" style="font-size:.7em">.ellipsis</code> 多行文本溢出省略组件</h1>
+    <p>基于 <code class="inline">-webkit-line-clamp</code> 的纯 CSS 多行截断方案 · 支持 2 行 / 3 行 / 自定义行数</p>
+  </header>
+
+  <!-- ============================ 1. 快速开始 ============================ -->
+  <section>
+    <h2>1. 快速开始</h2>
+    <p>引入样式文件后，给元素加上基类 <code class="inline">.ellipsis</code> 与行数修饰类即可：</p>
+    <pre><span class="cmt">&lt;!-- 引入组件 --&gt;</span>
+&lt;link rel=<span class="val">"stylesheet"</span> href=<span class="val">"./ellipsis.css"</span> /&gt;
+
+<span class="cmt">&lt;!-- 2 行省略 --&gt;</span>
+&lt;p class=<span class="val">"ellipsis ellipsis-2"</span>&gt;很长的文本内容……&lt;/p&gt;
+
+<span class="cmt">&lt;!-- 3 行省略 --&gt;</span>
+&lt;p class=<span class="val">"ellipsis ellipsis-3"</span>&gt;很长的文本内容……&lt;/p&gt;</pre>
+
+    <div class="card">
+      <div class="demo-grid">
+        <div>
+          <div class="demo-label">效果：2 行（.ellipsis .ellipsis-2）</div>
+          <div class="demo-box ellipsis ellipsis-2">
+            落霞与孤鹜齐飞，秋水共长天一色。渔舟唱晚，响穷彭蠡之滨；雁阵惊寒，声断衡阳之浦。
+            这一段文字足够长，用来演示多行省略效果，超出两行的部分会被自动截断并显示省略号。
+          </div>
+        </div>
+        <div>
+          <div class="demo-label">效果：3 行（.ellipsis .ellipsis-3）</div>
+          <div class="demo-box ellipsis ellipsis-3">
+            落霞与孤鹜齐飞，秋水共长天一色。渔舟唱晚，响穷彭蠡之滨；雁阵惊寒，声断衡阳之浦。
+            这一段文字足够长，用来演示多行省略效果，超出三行的部分会被自动截断并显示省略号。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== 2. -webkit-line-clamp 原理 ====================== -->
+  <section>
+    <h2>2. <code class="inline">-webkit-line-clamp</code> 实现原理</h2>
+    <p>
+      多行省略并不是 <code class="inline">-webkit-line-clamp</code> 单独完成的，而是
+      <strong>4 个属性协同</strong> 的结果。缺一不可：
+    </p>
+
+    <pre>.ellipsis {
+  <span class="prop">display</span>: <span class="val">-webkit-box</span>;          <span class="cmt">/* ① 切换为旧版弹性盒 —— line-clamp 的生效前提 */</span>
+  <span class="prop">-webkit-box-orient</span>: <span class="val">vertical</span>; <span class="cmt">/* ② 子内容按垂直方向排布，才能逐「行」计数 */</span>
+  <span class="prop">-webkit-line-clamp</span>: <span class="val">2</span>;       <span class="cmt">/* ③ 限制可见行数，超出截断并补「…」 */</span>
+  <span class="prop">overflow</span>: <span class="val">hidden</span>;            <span class="cmt">/* ④ 裁剪溢出内容 —— 「…」能出现的关键 */</span>
+}</pre>
+
+    <h3>逐条拆解</h3>
+    <ul class="tips">
+      <li>
+        <strong>① <code class="inline">display: -webkit-box</code></strong>：
+        <code class="inline">-webkit-line-clamp</code> 源自早期 Flexbox 草案，只有在「旧版弹性盒」
+        （<code class="inline">-webkit-box</code> 或 <code class="inline">-webkit-inline-box</code>）
+        上下文中才会被识别。普通的 <code class="inline">block</code> / 现代 <code class="inline">flex</code> 均无效。
+      </li>
+      <li>
+        <strong>② <code class="inline">-webkit-box-orient: vertical</code></strong>：
+        指定盒内子项（这里是一行行文本）沿 <em>纵向</em> 排列。只有纵向排列，
+        浏览器才能把内容按「行」来数，进而知道在第几行截断。
+      </li>
+      <li>
+        <strong>③ <code class="inline">-webkit-line-clamp: N</code></strong>：
+        声明最多显示 <code class="inline">N</code> 行。当实际行数 &gt; N 时，浏览器在
+        <em>第 N 行末尾</em> 自动插入省略号 <code class="inline">…</code>（U+2026）。
+      </li>
+      <li>
+        <strong>④ <code class="inline">overflow: hidden</code></strong>：
+        负责把第 N 行之后的内容真正裁掉。<u>没有它，文本依旧会全部撑开、省略号也不会出现</u>。
+      </li>
+    </ul>
+
+    <h3>反面示例：缺少 <code class="inline">overflow: hidden</code> 会怎样？</h3>
+    <p>下面左侧 Demo <strong>故意</strong> 去掉了 <code class="inline">overflow: hidden</code>，可以看到文本没有被截断；右侧为完整正确写法。</p>
+    <div class="card">
+      <div class="demo-grid">
+        <div>
+          <div class="demo-label">❌ 缺少 overflow:hidden（截断失效）</div>
+          <div class="demo-box bad-clamp">
+            落霞与孤鹜齐飞，秋水共长天一色。渔舟唱晚，响穷彭蠡之滨；雁阵惊寒，声断衡阳之浦。
+            缺少 overflow:hidden 时，line-clamp 无法裁剪，文本会完整溢出且没有省略号。
+          </div>
+        </div>
+        <div>
+          <div class="demo-label">✅ 完整写法（正确截断）</div>
+          <div class="demo-box ellipsis ellipsis-2">
+            落霞与孤鹜齐飞，秋水共长天一色。渔舟唱晚，响穷彭蠡之滨；雁阵惊寒，声断衡阳之浦。
+            含 overflow:hidden 时，超出两行的文本被裁剪并显示省略号。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 3. 行数控制 ============================ -->
+  <section>
+    <h2>3. 行数控制（2 行 / 3 行 / 自定义）</h2>
+
+    <h3>方式一：预设修饰类</h3>
+    <p>组件内置 <code class="inline">.ellipsis-2</code> 与 <code class="inline">.ellipsis-3</code>，与基类组合即可：</p>
+    <pre>&lt;p class=<span class="val">"ellipsis ellipsis-2"</span>&gt;……&lt;/p&gt;  <span class="cmt">/* 2 行 */</span>
+&lt;p class=<span class="val">"ellipsis ellipsis-3"</span>&gt;……&lt;/p&gt;  <span class="cmt">/* 3 行 */</span></pre>
+    <p>
+      若只写 <code class="inline">.ellipsis</code> 而不加行数修饰类，则使用基类默认值
+      <strong>2 行</strong>。
+    </p>
+
+    <h3>方式二：CSS 变量自定义任意行数</h3>
+    <p>使用 <code class="inline">.ellipsis-var</code> 并通过 <code class="inline">--lines</code> 指定行数，适合动态场景：</p>
+    <pre>&lt;p class=<span class="val">"ellipsis ellipsis-var"</span> style=<span class="val">"--lines: 4"</span>&gt;……&lt;/p&gt;</pre>
+
+    <div class="card">
+      <div class="demo-grid">
+        <div>
+          <div class="demo-label">--lines: 1</div>
+          <div class="demo-box ellipsis ellipsis-var" style="--lines:1">
+            一行省略：这段文字无论多长，都只会显示第一行并以省略号结尾，其余内容被裁剪掉。
+          </div>
+        </div>
+        <div>
+          <div class="demo-label">--lines: 4</div>
+          <div class="demo-box ellipsis ellipsis-var" style="--lines:4">
+            四行省略：通过 CSS 变量可以灵活控制任意行数。本段落较长，会在第四行末尾被截断并补上省略号，
+            常用于卡片摘要、商品描述等需要统一高度的列表场景之中。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note ok">
+      <strong>提示：</strong>多行省略依赖每行高度一致来计算总高度，
+      建议为容器显式设置 <code class="inline">line-height</code>，避免不同字体或图标导致行高不齐而截断位置异常。
+    </div>
+  </section>
+
+  <!-- ============================ 4. Firefox 兼容 ============================ -->
+  <section>
+    <h2>4. Firefox 兼容说明</h2>
+    <p>
+      自 Firefox 68 起，Firefox 已通过「WebKit 前缀兼容」支持
+      <code class="inline">-webkit-line-clamp</code>，写法与 Chrome / Safari 完全一致 ——
+      <strong>无需任何 Firefox 专属前缀</strong>。
+    </p>
+
+    <div class="note warn">
+      <strong>关键点：</strong>
+      Firefox 对 <code class="inline">overflow: hidden</code> 的要求比部分 WebKit 内核更严格。
+      若遗漏该声明，Firefox 下既不会裁剪文本、也<u>不会显示省略号</u>，整段文字会原样溢出。
+      因此 <code class="inline">overflow: hidden</code> 必须<strong>显式书写</strong>，不能省略。
+    </div>
+
+    <p>换言之，跨浏览器安全的最小写法必须同时包含以下四行（本组件已内置）：</p>
+    <pre>.ellipsis {
+  <span class="prop">display</span>: <span class="val">-webkit-box</span>;
+  <span class="prop">-webkit-box-orient</span>: <span class="val">vertical</span>;
+  <span class="prop">-webkit-line-clamp</span>: <span class="val">2</span>;
+  <span class="prop">overflow</span>: <span class="val">hidden</span>;   <span class="cmt">/* ← Firefox 下尤其不可省略 */</span>
+}</pre>
+
+    <h3>常见排查清单（Firefox 不生效时）</h3>
+    <ul class="tips">
+      <li>确认 <code class="inline">overflow: hidden</code> 已写在<strong>同一个</strong>元素上（不能只加在父级）。</li>
+      <li>确认 <code class="inline">display</code> 是 <code class="inline">-webkit-box</code>，没有被其他规则覆盖为 <code class="inline">flex</code> / <code class="inline">block</code>。</li>
+      <li>避免给该元素设置较大的 <code class="inline">padding-bottom</code>，否则被裁剪行可能透出半行文字。</li>
+      <li>容器需要有<strong>确定的宽度</strong>（或受父级约束），文本才能换行并触发截断。</li>
+    </ul>
+  </section>
+
+  <!-- ============================ 5. 浏览器支持 ============================ -->
+  <section>
+    <h2>5. 浏览器支持</h2>
+    <table>
+      <thead>
+        <tr><th>浏览器</th><th>支持情况</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Chrome / Edge</td><td class="yes">✓</td><td>全版本支持（Blink 内核）</td></tr>
+        <tr><td>Safari (含 iOS)</td><td class="yes">✓</td><td>全版本支持（WebKit 内核）</td></tr>
+        <tr><td>Firefox</td><td class="yes">✓</td><td>68+ 支持；<strong>必须显式 overflow:hidden</strong></td></tr>
+        <tr><td>IE 11</td><td class="no">✗</td><td>不支持，需降级（如单行 text-overflow 或 JS 截断）</td></tr>
+      </tbody>
+    </table>
+    <div class="note ok">
+      <strong>前向兼容：</strong>组件中同时写入了标准属性
+      <code class="inline">line-clamp</code>，待主流浏览器原生支持后可平滑过渡，无需改动业务代码。
+    </div>
+  </section>
+
+  <!-- ============================ 6. 注意事项 ============================ -->
+  <section>
+    <h2>6. 使用注意事项</h2>
+    <ul class="tips">
+      <li><strong>容器需有宽度：</strong>块级元素默认占满父宽即可；行内元素需改用 <code class="inline">-webkit-inline-box</code>。</li>
+      <li><strong>慎用底部内边距：</strong><code class="inline">padding-bottom</code> 过大会让最后一行透出，建议用 <code class="inline">margin</code> 控制间距。</li>
+      <li><strong>不与 max-height 混用：</strong>行数已由 <code class="inline">-webkit-line-clamp</code> 控制，额外的 <code class="inline">max-height</code> 可能与之冲突。</li>
+      <li><strong>单行场景用对照类：</strong>仅需一行时优先使用 <code class="inline">.ellipsis-single</code>（基于 <code class="inline">text-overflow</code>），实现更轻量。</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>组件源码：<code class="inline">src/ellipsis.css</code> · 本文档：<code class="inline">src/index.html</code></p>
+    <p>直接用浏览器打开 <code class="inline">index.html</code> 即可查看全部实时 Demo。</p>
+  </footer>
+
+</div>
+</body>
+</html>
